@@ -20,7 +20,7 @@
 #SBATCH --mem=4G        # Total memory needed per task (units: K,M,G,T)
 
 ## Specify how much time your job needs. (default: see partition above)
-#SBATCH --time=0-03:00  # Total time needed for job: Days-Hours:Minutes
+#SBATCH --time=0-02:30  # Total time needed for job: Days-Hours:Minutes
 
 #SBATCH --cpus-per-task 48
 
@@ -29,4 +29,4 @@
 source .venv/bin/activate
 
 ## Run your program or script
-python main.py
+python main.py -d "$SCRATCH/swarmplots"
