@@ -63,10 +63,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     w0 = 0.6
-    # v_range = np.linspace(0.1, 0.6, 30)
-    # n_range = list(range(4, 50 + 1))
-    n_range = [12, 14]
-    v_range = [0.2, 0.4]
+    v_range = np.linspace(0.1, 0.6, 30)
+    n_range = list(range(4, 50 + 1))
     out_dir = f"{args.output_dir}/exports-n-v"
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
