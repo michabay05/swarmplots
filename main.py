@@ -61,11 +61,8 @@ def sim_mp(func, configs, tqdm_kwargs={}):
 
 
 if __name__ == "__main__":
-    # v_range = np.linspace(0.1, 0.6, 20)
-    # n_range = list(range(4, 50 + 1))
-    v_range = [0.3, 0.4, 0.5]
-    n_range = [6, 8]
-
+    v_range = np.linspace(0.1, 0.6, 20)
+    n_range = list(range(4, 50 + 1))
     if os.path.exists(EXPORT_DIR):
         shutil.rmtree(EXPORT_DIR)
 
