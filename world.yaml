@@ -1,0 +1,21 @@
+---
+type: "RectangularWorld"
+size:  # in meters
+  - 8
+  - 8
+time_step: !np 1 / 40  # 0.025 seconds
+seed: 2023
+spawners:
+  - type: UniformAgentSpawner
+    n: <{ n|default(6) }>
+    facing: away
+    region: [[3.4, 3.4], [3.4, 4.6], [4.6, 4.6], [4.6, 3.4]]
+    agent: !include turbopi.yaml
+metrics:
+  - type: Circliness
+    avg_history_max: 450
+  - type: DelaunayDiffusion
+  - type: Aggregation
+metadata:
+  hash: _hash
+stop_at: <{ stop_at|default(1000) }>
