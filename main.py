@@ -51,7 +51,7 @@ if __name__ == "__main__":
     # print("n", len(n_range), n_range)
     # print(hours)
 
-    assert os.path.exists(EXPORT_DIR), f"Either move or remove this folder: {EXPORT_DIR}"
+    assert not os.path.exists(EXPORT_DIR), f"Either move or remove this folder: {EXPORT_DIR}"
     os.makedirs(EXPORT_DIR)
     configs = []
     for n in n_range:
