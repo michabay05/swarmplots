@@ -13,22 +13,11 @@ from swarmsim.world.subscribers.WorldSubscriber import WorldSubscriber
 from swarmsim import config_from_yaml, run_sim
 
 CWD = Path(__file__).resolve().parent
-
-
-def config_per_n(n: int, v_range: list[float], w0: float, out_dir: str):
-    return [
-        (
-            f"{out_dir}/mill-n{n}-v{v:.2f}.json",
-            config_from_yaml(
-                CWD / "world.yaml", stop_at=10000, n=n, speed_pair=[(v, -w0), (v, w0)]
-            ),
-        )
-        for v in v_range
-    ]
+EXPORT_DIR = "/scratch/mabayneh/swarmplots/exports-nvw-jan-01-2027"
 
 
 def sim_single(config):
-    out_path, world_config = config
+    n, v, w, world_config = config
     metric_history: list[dict[str, float]] = []
 
     def metric_callback(world, _screen):
@@ -40,36 +29,45 @@ def sim_single(config):
     world = run_sim(
         world_config,
         show_gui=False,
-        framerate_limit=500,
+        framerate_limit=1000,
         subscribers=[WorldSubscriber(metric_callback)],
     )
 
-    # TODO(mabay): `n` does not ncessarily equal the population length,
-    # especially if multiple species are considered. So adjust this when
-    # this assumption fails
-    n = len(world.population)
-    with open(out_path, "w") as f:
-        json.dump(metric_history, f, indent=4)
-
-
-def sim_mp(func, configs, tqdm_kwargs={}):
-    process_map(func, configs, **tqdm_kwargs)
+    with open(f"{EXPORT_DIR}/mill-n{n}-v{v:.2f}.json", "w") as f:
+        json.dump({"n": n, "v": v, "w": w, "history": metric_history}, f)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("-d", "--output_dir", type=str,
-    help="Directory to write history into")
-    args = parser.parse_args()
+    v_step, w_step = 0.02, 0.1
+    w_range = [0.2 + i * w_step for i in range(10)]
+    v_range = [0.27] + [0.1 + i * v_step for i in range(20)]
+    n_range = list(range(4, 60 + 1, 2))
 
-    w0 = 0.6
-    v_range = np.linspace(0.1, 0.6, 30)
-    n_range = list(range(4, 50 + 1))
-    out_dir = f"{args.output_dir}/exports-n-v"
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
+    # # NOTE(mabay): Crude estimation as to how long these sims will take
+    # secs_per_sim = 6
+    # hours = secs_per_sim * len(w_range) * len(v_range) * len(n_range) / 3600
+    # print("w", len(w_range), w_range)
+    # print("v", len(v_range), v_range)
+    # print("n", len(n_range), n_range)
+    # print(hours)
 
-    os.makedirs(out_dir)
+    assert os.path.exists(EXPORT_DIR), f"Either move or remove this folder: {EXPORT_DIR}"
+    os.makedirs(EXPORT_DIR)
+    configs = []
     for n in n_range:
-        configs = config_per_n(n, v_range, w0, str(out_dir))
-        sim_mp(sim_single, configs)
+        for v in v_range:
+            for w in w_range:
+                configs.append((
+                    n,
+                    v,
+                    w,
+                    config_from_yaml(
+                        CWD / "world.yaml",
+                        stop_at=10000,
+                        n=n,
+                        speed_pair=[(v, -w), (v, w)],
+                    ),
+                ))
+
+    tqdm_kwargs = {}
+    process_map(sim_single, configs, **tqdm_kwargs)

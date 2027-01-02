@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ## Give your job a name to distinguish it from other jobs you run.
-#SBATCH --job-name=swarmplot01
+#SBATCH --job-name=swarmplot-nvw
 
 ## General partitions: all-HiPri, bigmem-HiPri   --   (12 hour limit)
 ##                     all-LoPri, bigmem-LoPri, gpuq  (5 days limit)
@@ -20,7 +20,7 @@
 #SBATCH --mem=4G        # Total memory needed per task (units: K,M,G,T)
 
 ## Specify how much time your job needs. (default: see partition above)
-#SBATCH --time=0-02:30  # Total time needed for job: Days-Hours:Minutes
+#SBATCH --time=0-11:00  # Total time needed for job: Days-Hours:Minutes
 
 #SBATCH --cpus-per-task 48
 
@@ -29,4 +29,4 @@
 source .venv/bin/activate
 
 ## Run your program or script
-python main.py -d "$SCRATCH/swarmplots"
+python main.py
