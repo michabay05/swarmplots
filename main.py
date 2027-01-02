@@ -33,7 +33,7 @@ def sim_single(config):
         subscribers=[WorldSubscriber(metric_callback)],
     )
 
-    with open(f"{EXPORT_DIR}/mill-n{n}-v{v:.2f}.json", "w") as f:
+    with open(f"{EXPORT_DIR}/mill-n{n}-v{v:.2f}-w{w:.2f}.json", "w") as f:
         json.dump({"n": n, "v": v, "w": w, "history": metric_history}, f)
 
 
